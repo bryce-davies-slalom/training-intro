@@ -74,6 +74,93 @@ section h3 {
   margin-bottom: 8px;
 }
 
+.participants-section {
+  margin-top: 12px;
+  padding: 10px 12px 8px;
+  border-top: 1px dashed #c9d3ea;
+  background: linear-gradient(180deg, #f8faff 0%, #f1f5ff 100%);
+  border-radius: 6px;
+}
+
+.participants-title {
+  margin-bottom: 8px;
+  color: #1a237e;
+}
+
+
+.participants-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+  margin: 0;
+  padding: 0;
+}
+
+.participant-pill {
+  display: inline-flex;
+  align-items: center;
+  background: linear-gradient(90deg, #e3eaff 0%, #f1f5ff 100%);
+  color: #22324a;
+  border-radius: 16px;
+  padding: 4px 10px 4px 12px;
+  font-size: 15px;
+  margin-bottom: 2px;
+  box-shadow: 0 1px 2px rgba(60,80,120,0.04);
+  border: 1px solid #dbeafe;
+  transition: box-shadow 0.15s;
+}
+
+.participant-pill:hover {
+  box-shadow: 0 2px 8px rgba(60,80,120,0.10);
+}
+
+.pill-email {
+  margin-right: 6px;
+  font-family: inherit;
+}
+
+.delete-participant {
+  background: none;
+  border: none;
+  color: #c62828;
+  font-size: 18px;
+  margin-left: 2px;
+  cursor: pointer;
+  border-radius: 50%;
+  width: 22px;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s;
+  padding: 0;
+}
+
+.delete-participant:hover,
+.delete-participant:focus {
+  background: #ffeaea;
+  outline: none;
+}
+
+.spinner {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border: 2px solid #c62828;
+  border-top: 2px solid transparent;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.empty-participants {
+  color: #6b7280;
+  font-style: italic;
+}
+
 .form-group {
   margin-bottom: 15px;
 }

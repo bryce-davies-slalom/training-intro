@@ -10,8 +10,9 @@ document.addEventListener("DOMContentLoaded", () => {
       const response = await fetch("/activities");
       const activities = await response.json();
 
-      // Clear loading message
+      // Clear loading message and dropdown
       activitiesList.innerHTML = "";
+      activitySelect.innerHTML = '<option value="">-- Select an activity --</option>';
 
       // Populate activities list
       Object.entries(activities).forEach(([name, details]) => {
@@ -19,15 +20,56 @@ document.addEventListener("DOMContentLoaded", () => {
         activityCard.className = "activity-card";
 
         const spotsLeft = details.max_participants - details.participants.length;
+        const participantsMarkup = details.participants.length
+          ? details.participants.map((participant) => `
+              <span class="participant-pill" data-activity="${encodeURIComponent(name)}" data-email="${encodeURIComponent(participant)}">
+                <span class="pill-email">${participant}</span>
+                <button class="delete-participant" title="Remove" aria-label="Remove ${participant}">&times;</button>
+              </span>
+            `).join("")
+          : "<span class=\"empty-participants\">No students signed up yet.</span>";
 
         activityCard.innerHTML = `
           <h4>${name}</h4>
           <p>${details.description}</p>
           <p><strong>Schedule:</strong> ${details.schedule}</p>
           <p><strong>Availability:</strong> ${spotsLeft} spots left</p>
+          <div class="participants-section">
+            <p class="participants-title"><strong>Participants</strong></p>
+            <div class="participants-list">
+              ${participantsMarkup}
+            </div>
+          </div>
         `;
 
         activitiesList.appendChild(activityCard);
+
+        // Add delete handler for each participant pill
+        activityCard.querySelectorAll('.delete-participant').forEach((btn) => {
+          btn.addEventListener('click', async (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            const pill = btn.closest('.participant-pill');
+            const activity = decodeURIComponent(pill.getAttribute('data-activity'));
+            const email = decodeURIComponent(pill.getAttribute('data-email'));
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner"></span>';
+            try {
+              const resp = await fetch(`/activities/${encodeURIComponent(activity)}/unregister?email=${encodeURIComponent(email)}`, { method: 'POST' });
+              if (resp.ok) {
+                await fetchActivities();
+              } else {
+                btn.innerHTML = '&times;';
+                btn.disabled = false;
+                alert('Failed to remove participant.');
+              }
+            } catch {
+              btn.innerHTML = '&times;';
+              btn.disabled = false;
+              alert('Failed to remove participant.');
+            }
+          });
+        });
 
         // Add option to select dropdown
         const option = document.createElement("option");
@@ -62,6 +104,7 @@ document.addEventListener("DOMContentLoaded", () => {
         messageDiv.textContent = result.message;
         messageDiv.className = "success";
         signupForm.reset();
+        await fetchActivities();
       } else {
         messageDiv.textContent = result.detail || "An error occurred";
         messageDiv.className = "error";
